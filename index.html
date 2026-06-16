@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ガチャ・シェルター | ガチャ好きのためのお財布ガードアプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Plus Jakarta Sans', sans-serif;
+            background-color: #f7f3f9;
+        }
+        /* Custom scrollbar for cute look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dcd1e4;
+            border-radius: 10px;
+        }
+        .gacha-shelf {
+            background: linear-gradient(180deg, #8b6e51 0%, #70553c 100%);
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .shelf-row {
+            border-bottom: 12px solid #553e29;
+            box-shadow: 0 4px 4px rgba(0,0,0,0.2);
+        }
+        /* Sparkle Animation */
+        @keyframes sparkle {
+            0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+        }
+        .sparkle-effect {
+            animation: sparkle 1.5s infinite ease-in-out;
+        }
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .float-anim {
+            animation: float 4s infinite ease-in-out;
+        }
+        /* Gacha Shaking Animation */
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-8deg); }
+            40% { transform: rotate(8deg); }
+            60% { transform: rotate(-5deg); }
+            80% { transform: rotate(5deg); }
+        }
+        .shake-anim {
+            animation: shake 0.6s ease-in-out;
+        }
+        /* Fade in */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between max-w-md mx-auto bg-violet-50/40 shadow-2xl relative overflow-x-hidden border-x border-violet-100">
+
+    <!-- TOP HEADER -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-violet-100 sticky top-0 z-40 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-pink-400 to-indigo-400 flex items-center justify-center text-white text-lg">
+                <i class="fa-solid fa-cookie-bite"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-sm tracking-wide text-indigo-900 leading-tight">ガチャ・シェルター</h1>
+                <p class="text-[10px] text-indigo-500 font-semibold tracking-wider">GACHA SAFE PLAY</p>
+            </div>
+        </div>
+        <!-- Budget Quick Indicator -->
+        <div class="bg-violet-100/80 px-3 py-1 rounded-full flex items-center gap-2">
+            <span class="text-xs text-violet-700 font-bold">残金:</span>
+            <span id="quick-budget" class="text-sm text-indigo-600 font-black">¥5,000</span>
+        </div>
+    </header>
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="flex-1 overflow-y-auto p-4 pb-20 space-y-4">
+        
+        <!-- BUDGET & MASCOT SECTION -->
+        <section class="bg-white rounded-3xl p-5 border-2 border-violet-100 shadow-sm relative overflow-hidden">
+            <!-- Background decoration -->
+            <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-violet-100/40 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Shelurn (Mascot) Container -->
+                <div class="w-24 h-24 flex-shrink-0 relative flex items-center justify-center">
+                    <!-- Shelurn SVG Body -->
+                    <div id="shelurn-body" class="float-anim w-20 h-20 relative transition-all duration-500">
+                        <!-- Dynamic SVG will be injected here by Javascript -->
+                    </div>
+                </div>
+
+                <!-- Budget Details -->
+                <div class="flex-1 space-y-1">
+                    <div class="flex justify-between items-baseline">
+                        <span id="shelurn-speech" class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">お財布を守るモフ！</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 font-semibold">今月の予算残高</span>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-2xl font-black text-indigo-900" id="current-remaining-money">¥5,000</span>
+                            <span class="text-xs text-slate-500 font-bold" id="total-budget-limit">/ ¥5,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gacha Gacha Fluid Capsule Container (Visual representation of money left) -->
+            <div class="mt-4 space-y-1">
+                <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                    <span>予算お財布カプセル</span>
+                    <span id="budget-percentage">100% 残り</span>
+                </div>
+                <!-- Visual Box of Gacha containing capsules -->
+                <div class="h-10 bg-slate-100 border-2 border-slate-200 rounded-2xl relative flex items-center overflow-hidden px-2">
+                    <div id="capsule-pile" class="flex gap-1 flex-wrap w-full">
+                        <!-- Tiny capsules representing money left -->
+                    </div>
+                    <!-- Empty shadow overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent pointer-events-none"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOCK OVERLAY FOR UNDER REPAIR -->
+        <div id="lock-overlay" class="hidden bg-red-50 border-2 border-red-200 rounded-3xl p-5 relative overflow-hidden flex flex-col items-center text-center py-8 fade-in">
+            <div class="absolute -top-6 -left-6 bg-yellow-400 text-slate-900 font-black text-xs px-8 py-3 rotate-[-15deg] shadow-md border-b-2 border-yellow-500">
+                ⚠️ 予算上限突破！
+            </div>
+            <div class="absolute -top-6 -right-6 bg-red-500 text-white font-black text-xs px-8 py-3 rotate-[15deg] shadow-md border-b-2 border-red-600">
+                ⚠️ 故障中
+            </div>
+            
+            <div class="w-24 h-24 my-4 flex-shrink-0">
+                <!-- Crying Shelurn -->
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <g transform="translate(10,10)">
+                        <!-- Ears/Capsule halves -->
+                        <ellipse cx="40" cy="15" rx="35" ry="12" fill="#ef4444" opacity="0.8"/>
+                        <!-- Capsule Body -->
+                        <rect x="10" y="25" width="60" height="50" rx="30" fill="#fca5a5" stroke="#ef4444" stroke-width="3"/>
+                        <rect x="10" y="50" width="60" height="25" rx="10" fill="#ffffff" opacity="0.9"/>
+                        <!-- Sad Eyes -->
+                        <path d="M 22 42 Q 28 48 30 42" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
+                        <path d="M 58 42 Q 52 48 50 42" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
+                        <!-- Tears -->
+                        <circle cx="28" cy="52" r="4" fill="#3b82f6" />
+                        <circle cx="52" cy="52" r="4" fill="#3b82f6" />
+                        <!-- Mouth crying -->
+                        <path d="M 35 60 Q 40 50 45 60" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
+                        <ellipse cx="40" cy="48" rx="8" ry="4" fill="#f87171" opacity="0.5"/>
+                    </g>
+                </svg>
+            </div>
+            <h3 class="text-xl font-black text-red-700 mt-2">【緊急閉鎖】お財布が空っぽ！</h3>
+            <p class="text-xs text-slate-500 mt-2 max-w-[280px]">
+                今月のガチャ予算の上限に達しました。シェルンが泣き叫んで筐体に「故障中」の張り紙を貼ってしまいました！
+            </p>
+            <div class="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-full mt-3">
+                使ったお金: <span id="lock-spent-money">¥5,000</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-4 italic">※ 開発テスト用に、ページ下部から「予算の変更」や「お小遣い追加」が可能です。</p>
+        </div>
+
+        <!-- APP VIEWS (Dynamic Tabs) -->
+        <div id="normal-views" class="space-y-4">
+            
+            <!-- VIEW: HOME (Default display, has Quick Options and Air Gacha Intro) -->
+            <div id="view-home" class="space-y-4 fade-in">
+                <!-- Action Buttons Quick access -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="switchTab('camera')" class="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white rounded-2xl p-4 flex flex-col items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-95 transition-all">
+                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-camera"></i>
+                        </div>
+                        <span class="font-bold text-xs">買ったリアルガチャ記録</span>
+                        <span class="text-[9px] opacity-85 bg-black/15 px-2 py-0.5 rounded-full">カメラ撮影で登録</span>
+                    </button>
+                    
+                    <button onclick="switchTab('airgacha')" class="bg-gradient-to-br from-pink-500 to-pink-600 text-white rounded-2xl p-4 flex flex-col items-center justify-center gap-2 shadow-md hover:brightness-105 active:scale-95 transition-all">
+                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <span class="font-bold text-xs">エアガチャを回す</span>
+                        <span class="text-[9px] opacity-85 bg-black/15 px-2 py-0.5 rounded-full">物欲セーブ機能</span>
+                    </button>
+                </div>
+
+                <!-- Recent Activities or Tips -->
+                <div class="bg-white border border-violet-100 rounded-3xl p-4 space-y-3">
+                    <h4 class="font-extrabold text-sm text-slate-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                        ガチャ賢者の心得
+                    </h4>
+                    <div class="bg-violet-50/50 p-3 rounded-2xl border border-violet-100 text-xs text-violet-800 leading-relaxed space-y-1">
+                        <p class="font-bold">💡 「回したい！」と思ったらまずエアガチャ！</p>
+                        <p class="text-slate-500 text-[11px]">実在するガチャの景品をあらかじめ登録して、アプリで仮想回転させてみましょう。手に入れた気分を味わうだけで、案外物欲はスッと静まります。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: CAMERA & RECORDING (Mock Camera experience) -->
+            <div id="view-camera" class="hidden space-y-4 fade-in">
+                <div class="bg-white border border-violet-100 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-slate-700"><i class="fa-solid fa-camera mr-1 text-indigo-500"></i>カメラで戦利品を登録</h3>
+                        <span class="text-[10px] text-slate-400 bg-slate-100 px-2 py-1 rounded-full font-bold">デモモード</span>
+                    </div>
+
+                    <!-- MOCK CAMERA VIEWER -->
+                    <div id="camera-viewfinder" class="h-48 bg-slate-900 rounded-2xl overflow-hidden relative flex flex-col items-center justify-center text-white">
+                        <!-- Grid lines -->
+                        <div class="absolute inset-4 border border-dashed border-white/25 pointer-events-none"></div>
+                        
+                        <!-- When inactive -->
+                        <div id="camera-prompt" class="z-10 flex flex-col items-center text-center px-4 space-y-2">
+                            <i class="fa-solid fa-camera-rotate text-3xl text-violet-300"></i>
+                            <p class="text-xs font-bold text-slate-300">実物のガチャ景品やミニブックを撮影、または下のサンプル画像を選んでシミュレート！</p>
+                        </div>
+
+                        <!-- Scan bar animation -->
+                        <div id="camera-scan-bar" class="hidden absolute left-0 right-0 h-1 bg-cyan-400 shadow-[0_0_10px_#22d3ee] top-0 pointer-events-none"></div>
+
+                        <!-- Simulated Camera image overlay -->
+                        <div id="camera-preview-img" class="absolute inset-0 bg-cover bg-center hidden"></div>
+                    </div>
+
+                    <!-- PRESET SELECT FOR SIMULATED CONVENIENCE -->
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-slate-500">📸 撮影サンプル（タップで擬似撮影）:</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="simulateCapture('shiba')" class="bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl p-2 text-center transition-all">
+                                <span class="text-2xl">🐕</span>
+                                <p class="text-[10px] font-bold text-violet-800 mt-1">柴犬マスコット</p>
+                                <p class="text-[9px] text-slate-400">¥300</p>
+                            </button>
+                            <button onclick="simulateCapture('mecha')" class="bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl p-2 text-center transition-all">
+                                <span class="text-2xl">🤖</span>
+                                <p class="text-[10px] font-bold text-violet-800 mt-1">サイバーメカ</p>
+                                <p class="text-[9px] text-slate-400">¥500</p>
+                            </button>
+                            <button onclick="simulateCapture('cat')" class="bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl p-2 text-center transition-all">
+                                <span class="text-2xl">🐈</span>
+                                <p class="text-[10px] font-bold text-violet-800 mt-1">もちもちねこ</p>
+                                <p class="text-[9px] text-slate-400">¥400</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CORRECTION / EDIT FORM (Only shows up after "shooting" or selecting preset) -->
+                    <div id="correction-form" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 fade-in">
+                        <div class="flex items-center gap-1 text-emerald-600">
+                            <i class="fa-solid fa-circle-check text-xs"></i>
+                            <span class="text-xs font-black">AIによる自動解析が完了しました！内容を確認・補正してください</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">シリーズ名</label>
+                                <input type="text" id="input-series" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">景品名</label>
+                                <input type="text" id="input-item-name" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">回した金額 (円)</label>
+                                <input type="number" id="input-price" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">画像 (絵文字で簡易表現)</label>
+                                <input type="text" id="input-emoji" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="🐈, 🎮, 🦕">
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="cancelCapture()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all">
+                                キャンセル
+                            </button>
+                            <button onclick="saveCapturedItem()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-md">
+                                コレクションに登録する
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: AIR GACHA (The actual simulation) -->
+            <div id="view-airgacha" class="hidden space-y-4 fade-in">
+                
+                <!-- Gacha Machine Simulator Board -->
+                <div class="bg-white border border-violet-100 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-slate-700"><i class="fa-solid fa-gamepad mr-1 text-pink-500"></i>物欲セーブ・エアガチャ</h3>
+                        <span class="text-[10px] text-pink-500 bg-pink-50 px-2.5 py-1 rounded-full font-bold">1回 ¥0</span>
+                    </div>
+
+                    <!-- MACHINE SELECTOR -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500">回したいガチャ筐体を選択：</label>
+                        <select id="airgacha-machine-select" onchange="loadAirGachaMachine()" class="w-full text-xs font-bold bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-pink-400">
+                            <!-- Populated via Javascript -->
+                        </select>
+                    </div>
+
+                    <!-- CHOSEN MACHINE SCREEN -->
+                    <div id="active-machine-panel" class="bg-gradient-to-b from-indigo-50 to-white border border-indigo-100 rounded-2xl p-4 space-y-4 relative">
+                        <!-- Machine visual representation -->
+                        <div class="flex gap-4 items-center">
+                            <!-- Visual Gacha box -->
+                            <div class="w-20 h-28 bg-gradient-to-b from-red-400 to-red-500 rounded-xl relative flex flex-col items-center p-1 border-2 border-slate-700 shadow-md">
+                                <div class="w-full h-1/2 bg-sky-200 rounded-lg border border-slate-700 relative overflow-hidden flex flex-wrap items-center justify-center p-1">
+                                    <!-- Tiny mock capsules -->
+                                    <span class="text-xs">🔴</span><span class="text-xs">🔵</span><span class="text-xs">🟡</span><span class="text-xs">🟢</span>
+                                </div>
+                                <div id="gacha-dial" class="w-8 h-8 rounded-full bg-white border border-slate-700 mt-2 flex items-center justify-center shadow-inner cursor-pointer transition-all">
+                                    <div class="w-1 h-5 bg-slate-700 rounded-full"></div>
+                                </div>
+                                <div class="w-10 h-3 bg-slate-800 rounded-sm mt-auto"></div>
+                            </div>
+
+                            <!-- Machine Details -->
+                            <div class="flex-1 space-y-1">
+                                <h4 id="active-machine-name" class="font-extrabold text-sm text-indigo-900">もちもちアニマルフレンズ</h4>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded-full">リアル参考価格:</span>
+                                    <span id="active-machine-price" class="text-xs font-black text-slate-600">¥300</span>
+                                </div>
+                                <p class="text-[10px] text-slate-400 leading-normal">
+                                    「本当にお金を払って手に入れたい？」を試すためにアプリ内で疑似的に回してみましょう！
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- LINEUP & PROBABILITY LIST -->
+                        <div class="space-y-1 bg-slate-50/50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[10px] font-bold text-slate-500">🏆 ラインナップ一覧 (全種同一確率):</span>
+                            <div id="active-lineup" class="grid grid-cols-4 gap-1.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- ACTION SPIN BUTTON -->
+                        <div class="flex flex-col gap-2">
+                            <button id="spin-gacha-btn" onclick="spinAirGacha()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-sm py-3 rounded-xl shadow-lg hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrows-spin animate-spin-slow"></i>
+                                エアガチャを無料で回す！
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CUSTOM MACHINE REGISTRATION (For mimicking real-world upcoming gacha) -->
+                    <details class="bg-slate-50 border border-slate-200 rounded-2xl p-2 transition-all">
+                        <summary class="text-xs font-bold text-slate-600 cursor-pointer p-1 select-none flex items-center justify-between">
+                            <span>🛒 今度回したいリアルなガチャを独自に登録する</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </summary>
+                        <div class="space-y-3 p-2 pt-3 border-t border-slate-200 mt-2">
+                            <div class="space-y-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">ガチャ名（シリーズタイトル）</label>
+                                    <input type="text" id="new-machine-name" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-indigo-400" placeholder="例：ねこのペンおき">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 mb-1">1回の価格 (円)</label>
+                                        <input type="number" id="new-machine-price" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-indigo-400" placeholder="300">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-bold text-slate-500 mb-1">何種類入っていますか？</label>
+                                        <input type="number" id="new-machine-count" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-indigo-400" placeholder="5">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">景品ラインナップ (カンマ区切り、または絵文字)</label>
+                                    <input type="text" id="new-machine-lineup" class="w-full text-xs font-bold bg-white border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-indigo-400" placeholder="例: ミケ🐱,ハチワレ😸,トラ🐯">
+                                </div>
+                            </div>
+                            <button onclick="addNewCustomMachine()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2 rounded-xl transition-all shadow">
+                                仮想筐体を登録
+                            </button>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- VIEW: SHELF & COLLECTION -->
+            <div id="view-shelf" class="hidden space-y-4 fade-in">
+                <!-- Toggle between Real Collectibles and Virtual Air-gacha mock display -->
+                <div class="bg-white border border-violet-100 rounded-3xl p-4 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h3 class="font-black text-sm text-slate-700"><i class="fa-solid fa-boxes-stacked mr-1 text-amber-500"></i>マイ・デジタル棚</h3>
+                        
+                        <!-- Toggle Buttons -->
+                        <div class="flex bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                            <button onclick="toggleShelfMode('real')" id="btn-shelf-real" class="bg-white text-indigo-700 px-2 py-1 rounded-md shadow-sm transition-all">リアル戦利品</button>
+                            <button onclick="toggleShelfMode('virtual')" id="btn-shelf-virtual" class="text-slate-500 px-2 py-1 rounded-md transition-all">仮想コレクション</button>
+                        </div>
+                    </div>
+
+                    <!-- REAL TOY SHELF DESIGN -->
+                    <div id="real-shelf-container" class="space-y-4">
+                        <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                            <span>集めたリアルアイテム（木目調コレクション棚）</span>
+                            <span id="real-stats-count" class="bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full">0個</span>
+                        </div>
+                        
+                        <!-- Shelf Wood Graphic -->
+                        <div class="gacha-shelf rounded-2xl p-4 min-h-[300px] flex flex-col justify-between gap-6">
+                            <!-- Shelf Row 1 -->
+                            <div class="flex-1 flex flex-col justify-end">
+                                <div id="shelf-row-1" class="flex justify-around items-end gap-2 px-2 pb-1 min-h-[80px]">
+                                    <!-- Items go here -->
+                                </div>
+                                <div class="shelf-row"></div>
+                            </div>
+                            
+                            <!-- Shelf Row 2 -->
+                            <div class="flex-1 flex flex-col justify-end">
+                                <div id="shelf-row-2" class="flex justify-around items-end gap-2 px-2 pb-1 min-h-[80px]">
+                                    <!-- Items go here -->
+                                </div>
+                                <div class="shelf-row"></div>
+                            </div>
+                        </div>
+
+                        <!-- Duplicate Trade section -->
+                        <div id="duplicate-trade-section" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center gap-1 text-amber-800">
+                                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                                <span class="text-xs font-black">ダブった（重複した）ガチャを発見！</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 leading-normal">
+                                すでに所持しているアイテムがダブりフォルダに振り分けられました。トレード募集用のテキストを自動生成して、SNSで交換しましょう！
+                            </p>
+                            <div id="duplicate-list-badges" class="flex flex-wrap gap-1.5">
+                                <!-- Badge list -->
+                            </div>
+                            <button onclick="generateXShareText()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs py-2 rounded-xl transition-all shadow flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-x-twitter"></i>
+                                トレード募集文をクリップボードにコピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- VIRTUAL SHELF CONTAINER -->
+                    <div id="virtual-shelf-container" class="hidden space-y-3">
+                        <div class="bg-pink-50 border border-pink-100 rounded-2xl p-3 text-[11px] text-pink-800 leading-relaxed">
+                            <span class="font-bold">✨ エアガチャ（仮想ガチャ）で引き当てたコレクション：</span><br>
+                            「実物を持っていなくても、デジタル棚で満たされる感覚」を養いましょう！
+                        </div>
+                        <div id="virtual-grid-collection" class="grid grid-cols-4 gap-2.5 pt-2">
+                            <!-- Populated with items drawn from virtual simulator -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SYSTEM NOTIFICATION MODAL -->
+        <div id="sys-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-6 fade-in">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-sm border-2 border-violet-100 space-y-4 shadow-2xl relative">
+                <!-- Decorative Capsule Pop Icon -->
+                <div class="w-16 h-16 rounded-full bg-indigo-50 border-2 border-indigo-100 mx-auto flex items-center justify-center text-3xl shadow-inner">
+                    <span id="modal-emoji">🎁</span>
+                </div>
+                <div class="text-center space-y-1">
+                    <h3 id="modal-title" class="font-black text-lg text-slate-800">ガチャカプセル開封！</h3>
+                    <p id="modal-desc" class="text-xs text-slate-500 leading-relaxed">おめでとうございます！</p>
+                </div>
+                <div id="modal-extra-display" class="hidden bg-slate-50 border border-slate-100 p-3 rounded-2xl text-center font-bold text-slate-700">
+                    <!-- Additional info -->
+                </div>
+                <button onclick="closeModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-3 rounded-xl shadow-lg transition-all">
+                    オッケー！
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- DEVELOPER & DEBUG PANEL (For easily altering money/settings during testing) -->
+    <div class="bg-slate-800 text-slate-300 p-3 border-t border-slate-700 text-xs">
+        <div class="flex items-center justify-between font-bold mb-1">
+            <span class="text-slate-400"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>シミュレータ調整パネル</span>
+            <span class="text-[10px] text-indigo-400">プロトタイプ開発用</span>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+            <button onclick="addBudget(1000)" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold text-[10px] transition-all">
+                お小遣い追加 (+¥1000)
+            </button>
+            <button onclick="resetBudgetAndSpent()" class="bg-rose-700 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg font-bold text-[10px] transition-all">
+                お財布をリセット
+            </button>
+            <button onclick="simulateExceedBudget()" class="bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded-lg font-bold text-[10px] transition-all">
+                限界突破デモ（ロック）
+            </button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION STICKY BAR -->
+    <nav class="bg-white/95 backdrop-blur-md border-t border-violet-100 fixed bottom-0 left-0 right-0 max-w-md mx-auto py-2.5 px-6 flex justify-between items-center z-40">
+        <button onclick="switchTab('home')" id="tab-home" class="flex flex-col items-center gap-1 text-indigo-600 transition-all font-bold">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[9px]">ホーム</span>
+        </button>
+        <button onclick="switchTab('camera')" id="tab-camera" class="flex flex-col items-center gap-1 text-slate-400 transition-all font-bold relative">
+            <i class="fa-solid fa-camera text-lg"></i>
+            <span class="text-[9px]">リアル記録</span>
+        </button>
+        <button onclick="switchTab('airgacha')" id="tab-airgacha" class="flex flex-col items-center gap-1 text-slate-400 transition-all font-bold">
+            <i class="fa-solid fa-gamepad text-lg"></i>
+            <span class="text-[9px]">エアガチャ</span>
+        </button>
+        <button onclick="switchTab('shelf')" id="tab-shelf" class="flex flex-col items-center gap-1 text-slate-400 transition-all font-bold">
+            <i class="fa-solid fa-boxes-stacked text-lg"></i>
+            <span class="text-[9px]">マイ棚</span>
+        </button>
+    </nav>
+
+    <script>
+        /* State Variables */
+        const state = {
+            budget: 5000,
+            spent: 0,
+            shelurnMood: 'happy', // happy, worried, crying
+            currentTab: 'home',
+            shelfMode: 'real', // real, virtual
+            // Preset collections
+            realCollections: [
+                { id: 1, name: "柴犬フィギュア(赤)", series: "しばいぬの日常", price: 300, emoji: "🐕", isDuplicate: false },
+                { id: 2, name: "柴犬フィギュア(赤)", series: "しばいぬの日常", price: 300, emoji: "🐕", isDuplicate: true }, // Duplicate
+                { id: 3, name: "サイバーポリスヘルメット", series: "サイバーメカ", price: 500, emoji: "🤖", isDuplicate: false }
+            ],
+            virtualCollections: [
+                { id: 101, name: "もちねこ(白)", series: "もちもちねこ", emoji: "🐈", time: "たった今" }
+            ],
+            // Air Gacha Machines definition
+            airGachas: [
+                {
+                    id: 'mochi-animals',
+                    name: 'もちもちアニマルフレンズ',
+                    price: 300,
+                    lineup: [
+                        { name: "もちウサギ🐰", emoji: "🐰", weight: 1 },
+                        { name: "もちコアラ🐨", emoji: "🐨", weight: 1 },
+                        { name: "もちパンダ🐼", emoji: "🐼", weight: 1 },
+                        { name: "もちカエル🐸", emoji: "🐸", weight: 1 },
+                        { name: "シークレット・ゴールデンベア🐻🌟", emoji: "🌟", weight: 0.2 }
+                    ]
+                },
+                {
+                    id: 'cyber-mecha',
+                    name: 'サイバーメカ・ギアシリーズ',
+                    price: 500,
+                    lineup: [
+                        { name: "サイバーブレード⚔️", emoji: "⚔️", weight: 1 },
+                        { name: "メガシールド🛡️", emoji: "🛡️", weight: 1 },
+                        { name: "レーザーウイング翼", emoji: "🪽", weight: 1 },
+                        { name: "メカニックコア🤖", emoji: "🤖", weight: 1 }
+                    ]
+                }
+            ],
+            // Camera simulator temporary capture state
+            tempCapture: null
+        };
+
+        const shelurnSVGs = {
+            happy: `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <!-- Sparkles -->
+                <g class="sparkle-effect" style="transform-origin: 50% 50%;">
+                    <path d="M 10 20 L 12 10 L 20 12 L 12 14 Z" fill="#fbbf24"/>
+                    <path d="M 80 15 L 90 17 L 82 25 L 78 18 Z" fill="#fbbf24"/>
+                </g>
+                <g transform="translate(10,10)">
+                    <!-- Ear caps -->
+                    <ellipse cx="20" cy="12" rx="14" ry="16" fill="#f472b6"/>
+                    <ellipse cx="60" cy="12" rx="14" ry="16" fill="#60a5fa"/>
+                    <!-- Capsule Body -->
+                    <rect x="10" y="25" width="60" height="50" rx="30" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
+                    <rect x="10" y="50" width="60" height="25" rx="10" fill="#ffffff" opacity="0.9"/>
+                    <!-- Face -->
+                    <circle cx="25" cy="42" r="3.5" fill="#1e293b"/>
+                    <circle cx="55" cy="42" r="3.5" fill="#1e293b"/>
+                    <!-- Cheeks -->
+                    <ellipse cx="20" cy="47" rx="5" ry="3" fill="#f472b6" opacity="0.6"/>
+                    <ellipse cx="60" cy="47" rx="5" ry="3" fill="#f472b6" opacity="0.6"/>
+                    <!-- Smile Mouth -->
+                    <path d="M 36 48 Q 40 52 44 48" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 30 58 Q 40 68 50 58" stroke="#f472b6" stroke-width="2" fill="#fda4af" stroke-linecap="round"/>
+                </g>
+            </svg>`,
+            worried: `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <!-- Sweat drop -->
+                <path d="M 75 35 Q 70 45 75 50 Q 80 45 75 35 Z" fill="#3b82f6" class="animate-bounce" />
+                <g transform="translate(10,10)">
+                    <!-- Ears -->
+                    <ellipse cx="22" cy="15" rx="12" ry="14" fill="#fb7185"/>
+                    <ellipse cx="58" cy="15" rx="12" ry="14" fill="#a78bfa"/>
+                    <!-- Capsule Body -->
+                    <rect x="10" y="25" width="60" height="50" rx="30" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.5"/>
+                    <rect x="10" y="50" width="60" height="25" rx="10" fill="#ffffff" opacity="0.9"/>
+                    <!-- Nervous Eyes -->
+                    <path d="M 20 44 L 28 42" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 52 42 L 60 44" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Cheeks (less flush) -->
+                    <ellipse cx="20" cy="49" rx="3" ry="2" fill="#f43f5e" opacity="0.4"/>
+                    <ellipse cx="60" cy="49" rx="3" ry="2" fill="#f43f5e" opacity="0.4"/>
+                    <!-- Nervous wavy mouth -->
+                    <path d="M 34 52 Q 37 49 40 52 T 46 52" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </g>
+            </svg>`,
+            crying: `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <g transform="translate(10,10)">
+                    <ellipse cx="20" cy="15" rx="12" ry="12" fill="#f43f5e" opacity="0.7"/>
+                    <ellipse cx="60" cy="15" rx="12" ry="12" fill="#3b82f6" opacity="0.7"/>
+                    <!-- Capsule Body -->
+                    <rect x="10" y="25" width="60" height="50" rx="30" fill="#fecdd3" stroke="#be123c" stroke-width="3"/>
+                    <rect x="10" y="50" width="60" height="25" rx="10" fill="#ffffff" opacity="0.95"/>
+                    <!-- Teary / closed eyes -->
+                    <path d="M 20 45 Q 25 50 30 45" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M 50 45 Q 55 50 60 45" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Blue tears dripping -->
+                    <path d="M 24 47 C 24 57 20 62 26 62 C 30 62 26 57 26 47 Z" fill="#3b82f6"/>
+                    <path d="M 56 47 C 56 57 52 62 58 62 C 62 62 58 57 58 47 Z" fill="#3b82f6"/>
+                    <!-- Wide crying mouth -->
+                    <ellipse cx="40" cy="58" rx="8" ry="6" fill="#fda4af" stroke="#be123c" stroke-width="2"/>
+                </g>
+            </svg>`
+        };
+
+        window.onload = function() {
+            // Compute spent dynamically initially based on preset collections
+            state.spent = state.realCollections.reduce((acc, curr) => acc + curr.price, 0);
+            
+            updateUI();
+            loadAirGachaMachine();
+            populateMachineDropdown();
+        };
+
+        function updateUI() {
+            const remaining = state.budget - state.spent;
+            const remainingPercent = Math.max(0, Math.round((remaining / state.budget) * 100));
+
+            // Budget calculations
+            document.getElementById('quick-budget').innerText = `¥${remaining.toLocaleString()}`;
+            document.getElementById('current-remaining-money').innerText = `¥${remaining.toLocaleString()}`;
+            document.getElementById('total-budget-limit').innerText = `/ ¥${state.budget.toLocaleString()}`;
+            document.getElementById('budget-percentage').innerText = `${remainingPercent}% 残り`;
+
+            // Setup Shelurn Mascot mood
+            let mood = 'happy';
+            let speech = "お財布を守るモフ！";
+            
+            if (remainingPercent <= 0) {
+                mood = 'crying';
+                speech = "もう空っぽモフ…使いすぎ！";
+            } else if (remainingPercent < 30) {
+                mood = 'worried';
+                speech = "そろそろ予算がヤバいモフ！";
+            } else {
+                mood = 'happy';
+                speech = "予算内！えらいモフ！";
+            }
+
+            state.shelurnMood = mood;
+            document.getElementById('shelurn-body').innerHTML = shelurnSVGs[mood];
+            document.getElementById('shelurn-speech').innerText = speech;
+
+            // Generate Capsule pile representation
+            const pileContainer = document.getElementById('capsule-pile');
+            pileContainer.innerHTML = '';
+            // Render caps (max 10 for visual scaling)
+            const capsuleCount = Math.min(10, Math.ceil(remainingPercent / 10));
+            const capsuleEmojis = ['🔴', '🔵', '🟡', '🟢', '💖', '⭐', '🌈', '👾', '🔥', '🔮'];
+            for (let i = 0; i < capsuleCount; i++) {
+                const span = document.createElement('span');
+                span.className = 'text-base transition-all duration-300 transform scale-100 hover:scale-125';
+                span.innerText = capsuleEmojis[i % capsuleEmojis.length];
+                pileContainer.appendChild(span);
+            }
+            if(capsuleCount === 0) {
+                pileContainer.innerHTML = '<span class="text-xs text-red-500 font-bold w-full text-center">カプセルが空っぽ…！</span>';
+            }
+
+            // Check budget overrun for STRIKEOUT Lockout Mode
+            const normalViews = document.getElementById('normal-views');
+            const lockOverlay = document.getElementById('lock-overlay');
+            
+            if (remaining <= 0) {
+                normalViews.classList.add('hidden');
+                lockOverlay.classList.remove('hidden');
+                document.getElementById('lock-spent-money').innerText = `¥${state.spent.toLocaleString()}`;
+            } else {
+                normalViews.classList.remove('hidden');
+                lockOverlay.classList.add('hidden');
+            }
+
+            // Update real shelf lists
+            renderShelves();
+        }
+
+        function switchTab(tabId) {
+            // Prevent switching if budget is dead (lockdown) except for Home maybe, but keep standard restriction
+            if (state.budget - state.spent <= 0 && tabId !== 'home') {
+                showModal("🚨 閉鎖中", "予算上限に達したため『故障中』です。お小遣いを追加するか予算をリセットしてからプレイしてください！", "😢");
+                return;
+            }
+
+            // Hide all tabs
+            const tabs = ['home', 'camera', 'airgacha', 'shelf'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                // Dim down active icons
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.classList.remove('text-indigo-600');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            // Show active tab
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-indigo-600');
+            }
+
+            state.currentTab = tabId;
+        }
+
+        function toggleShelfMode(mode) {
+            state.shelfMode = mode;
+            const btnReal = document.getElementById('btn-shelf-real');
+            const btnVirtual = document.getElementById('btn-shelf-virtual');
+            const realCont = document.getElementById('real-shelf-container');
+            const virtCont = document.getElementById('virtual-shelf-container');
+
+            if (mode === 'real') {
+                btnReal.className = "bg-white text-indigo-700 px-2 py-1 rounded-md shadow-sm transition-all";
+                btnVirtual.className = "text-slate-500 px-2 py-1 rounded-md transition-all";
+                realCont.classList.remove('hidden');
+                virtCont.classList.add('hidden');
+            } else {
+                btnVirtual.className = "bg-white text-indigo-700 px-2 py-1 rounded-md shadow-sm transition-all";
+                btnReal.className = "text-slate-500 px-2 py-1 rounded-md transition-all";
+                virtCont.classList.remove('hidden');
+                realCont.classList.add('hidden');
+            }
+        }
+
+        function renderShelves() {
+            // Render Real Shelf (Row 1 & 2)
+            const row1 = document.getElementById('shelf-row-1');
+            const row2 = document.getElementById('shelf-row-2');
+            row1.innerHTML = '';
+            row2.innerHTML = '';
+
+            const totalReal = state.realCollections.length;
+            document.getElementById('real-stats-count').innerText = `${totalReal}個`;
+
+            // Distribute across rows
+            state.realCollections.forEach((item, idx) => {
+                // Toy box design inside wooden shelf
+                const itemEl = document.createElement('div');
+                itemEl.className = 'relative flex flex-col items-center group cursor-pointer';
+                itemEl.innerHTML = `
+                    <div class="w-12 h-14 bg-white/90 border border-slate-300 rounded-lg flex items-center justify-center text-2xl shadow-sm hover:scale-110 active:scale-95 transition-all relative">
+                        ${item.emoji}
+                        ${item.isDuplicate ? '<span class="absolute -top-1.5 -right-1.5 bg-amber-500 text-white text-[8px] font-extrabold px-1 rounded-full border border-white">ダブり</span>' : ''}
+                    </div>
+                    <span class="text-[8px] font-black text-amber-100 bg-black/40 px-1 rounded-md mt-1 max-w-[50px] truncate text-center">${item.name}</span>
+                `;
+                
+                // Details on click
+                itemEl.onclick = () => {
+                    showModal(
+                        item.name,
+                        `シリーズ: ${item.series}\n価格: ¥${item.price}\n${item.isDuplicate ? "⚠️ ダブりとしてマークされています。" : "所有数: 1" }`,
+                        item.emoji
+                    );
+                };
+
+                if (idx < 3) {
+                    row1.appendChild(itemEl);
+                } else {
+                    row2.appendChild(itemEl);
+                }
+            });
+
+            // If empty, put mock sign
+            if (row1.children.length === 0) {
+                row1.innerHTML = '<span class="text-xs text-amber-200/60 font-bold py-2">戦利品を登録しましょう！</span>';
+            }
+
+            // Handle Duplicates section
+            const dupSection = document.getElementById('duplicate-trade-section');
+            const dupBadges = document.getElementById('duplicate-list-badges');
+            dupBadges.innerHTML = '';
+
+            const duplicates = state.realCollections.filter(c => c.isDuplicate);
+            if (duplicates.length > 0) {
+                dupSection.classList.remove('hidden');
+                duplicates.forEach(dup => {
+                    const b = document.createElement('span');
+                    b.className = 'bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1';
+                    b.innerHTML = `<span>${dup.emoji}</span> <span>${dup.name}</span>`;
+                    dupBadges.appendChild(b);
+                });
+            } else {
+                dupSection.classList.add('hidden');
+            }
+
+            // Render Virtual Grid Shelf
+            const virtualGrid = document.getElementById('virtual-grid-collection');
+            virtualGrid.innerHTML = '';
+            
+            if (state.virtualCollections.length === 0) {
+                virtualGrid.innerHTML = '<div class="col-span-4 text-center py-6 text-xs text-slate-400">エアガチャで獲得した商品はまだありません。</div>';
+            } else {
+                state.virtualCollections.forEach(item => {
+                    const gridEl = document.createElement('div');
+                    gridEl.className = 'bg-white border border-pink-100 rounded-xl p-2 flex flex-col items-center text-center shadow-xs';
+                    gridEl.innerHTML = `
+                        <span class="text-2xl mb-1">${item.emoji}</span>
+                        <p class="text-[9px] font-bold text-slate-700 truncate w-full">${item.name}</p>
+                        <p class="text-[8px] text-pink-500 mt-0.5 font-bold">¥0（仮想）</p>
+                    `;
+                    virtualGrid.appendChild(gridEl);
+                });
+            }
+        }
+
+        function generateXShareText() {
+            const duplicates = state.realCollections.filter(c => c.isDuplicate);
+            const dupNames = duplicates.map(d => `【譲】${d.emoji} ${d.name} (${d.series})`).join('\n');
+            const shareText = `【ガチャ交換希望】
+ダブり整理アプリ『ガチャ・シェルター』でお財布を守りながらトレード募集！
+
+${dupNames}
+【求】未所持、または異種交換歓迎！
+
+お気軽にDM・リプください！ #ガチャ交換 #ガチャシェルター`;
+
+            // Copy to clipboard fallback
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = shareText;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+
+            showModal("📋 コピー成功！", "X(Twitter)等のSNSに貼り付けられるトレード募集文章をクリップボードにコピーしました！そのまま貼り付けて交換相手を探しましょう。", "✨");
+        }
+
+        const cameraPresets = {
+            shiba: { name: "柴犬マスコット", series: "しばいぬの日常", price: 300, emoji: "🐕", imgClass: "bg-amber-100" },
+            mecha: { name: "サイバーブレード", series: "サイバーメカ", price: 500, emoji: "⚔️", imgClass: "bg-sky-100" },
+            cat: { name: "もちねこ(ミケ)", series: "もちもちねこ", price: 400, emoji: "🐱", imgClass: "bg-orange-50" }
+        };
+
+        function simulateCapture(presetKey) {
+            const preset = cameraPresets[presetKey];
+            if (!preset) return;
+
+            // Start Mock Scan Animation
+            const scanBar = document.getElementById('camera-scan-bar');
+            const prompt = document.getElementById('camera-prompt');
+            const preview = document.getElementById('camera-preview-img');
+
+            scanBar.classList.remove('hidden');
+            scanBar.style.animation = "float 1.5s infinite linear";
+            prompt.classList.add('opacity-10');
+
+            setTimeout(() => {
+                // Turn off scan animation, show edit details form
+                scanBar.classList.add('hidden');
+                prompt.classList.remove('opacity-10');
+                
+                // Inject preset values into form
+                document.getElementById('input-series').value = preset.series;
+                document.getElementById('input-item-name').value = preset.name;
+                document.getElementById('input-price').value = preset.price;
+                document.getElementById('input-emoji').value = preset.emoji;
+
+                state.tempCapture = { ...preset };
+                
+                document.getElementById('correction-form').classList.remove('hidden');
+            }, 1200);
+        }
+
+        function cancelCapture() {
+            document.getElementById('correction-form').classList.add('hidden');
+            state.tempCapture = null;
+        }
+
+        function saveCapturedItem() {
+            if (!state.tempCapture) return;
+
+            const series = document.getElementById('input-series').value.trim();
+            const name = document.getElementById('input-item-name').value.trim();
+            const price = parseInt(document.getElementById('input-price').value) || 300;
+            const emoji = document.getElementById('input-emoji').value.trim() || "🎁";
+
+            if (!series || !name) {
+                showModal("入力エラー", "シリーズ名と景品名は必ず入力してください。", "⚠️");
+                return;
+            }
+
+            // Check if it already exists -> duplicate detection
+            const isDup = state.realCollections.some(item => item.name === name && item.series === series);
+
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                series: series,
+                price: price,
+                emoji: emoji,
+                isDuplicate: isDup
+            };
+
+            state.realCollections.push(newItem);
+            state.spent += price;
+
+            // Hide form
+            document.getElementById('correction-form').classList.add('hidden');
+            state.tempCapture = null;
+
+            // Update UI & go to Shelf tab to see it
+            updateUI();
+            showModal(
+                isDup ? "ダブり登録完了！" : "コレクション登録成功！",
+                isDup 
+                    ? `『${name}』がダブりフォルダとして登録されました！使ったお金が¥${price}加算され、お腹のカプセルが変動しました。`
+                    : `『${name}』をマイ棚に美しく飾りました！使ったお金が¥${price}加算されました。`,
+                emoji
+            );
+            
+            setTimeout(() => {
+                switchTab('shelf');
+                toggleShelfMode('real');
+            }, 1500);
+        }
+
+        function populateMachineDropdown() {
+            const select = document.getElementById('airgacha-machine-select');
+            select.innerHTML = '';
+            state.airGachas.forEach(machine => {
+                const opt = document.createElement('option');
+                opt.value = machine.id;
+                opt.innerText = `${machine.name} (¥${machine.price})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function loadAirGachaMachine() {
+            const select = document.getElementById('airgacha-machine-select');
+            const machineId = select.value;
+            const machine = state.airGachas.find(m => m.id === machineId);
+
+            if (!machine) return;
+
+            document.getElementById('active-machine-name').innerText = machine.name;
+            document.getElementById('active-machine-price').innerText = `¥${machine.price}`;
+
+            // Populate active lineup grid
+            const lineupGrid = document.getElementById('active-lineup');
+            lineupGrid.innerHTML = '';
+            machine.lineup.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'bg-white border border-slate-200 rounded-lg p-1.5 flex flex-col items-center text-center shadow-2xs';
+                itemCard.innerHTML = `
+                    <span class="text-xl">${item.emoji}</span>
+                    <span class="text-[8px] font-bold text-slate-500 truncate w-full">${item.name}</span>
+                `;
+                lineupGrid.appendChild(itemCard);
+            });
+        }
+
+        function spinAirGacha() {
+            const select = document.getElementById('airgacha-machine-select');
+            const machineId = select.value;
+            const machine = state.airGachas.find(m => m.id === machineId);
+
+            if (!machine) return;
+
+            // Trigger dial rotation visual animation
+            const dial = document.getElementById('gacha-dial');
+            dial.style.transform = "rotate(360deg)";
+            
+            // Spin sound mock or timer
+            setTimeout(() => {
+                dial.style.transform = "rotate(0deg)";
+                
+                // Probability calculation
+                const pool = [];
+                machine.lineup.forEach(item => {
+                    const weightCount = Math.round(item.weight * 10);
+                    for (let i = 0; i < weightCount; i++) {
+                        pool.push(item);
+                    }
+                });
+
+                const randomIndex = Math.floor(Math.random() * pool.length);
+                const pulledItem = pool[randomIndex];
+
+                // Put in virtual collections
+                state.virtualCollections.unshift({
+                    id: Date.now(),
+                    name: pulledItem.name,
+                    series: machine.name,
+                    emoji: pulledItem.emoji,
+                    time: "たった今"
+                });
+
+                updateUI();
+
+                // Open Gacha modal animation look
+                showModal(
+                    "カプセルオープン！",
+                    `【エアガチャ成功】\n「${pulledItem.name}」を引き当てました！\nバーチャルコレクションに追加されました。これで本当に買う必要があるか、もう一度冷静になってみましょう！`,
+                    pulledItem.emoji
+                );
+
+            }, 800);
+        }
+
+        function addNewCustomMachine() {
+            const name = document.getElementById('new-machine-name').value.trim();
+            const price = parseInt(document.getElementById('new-machine-price').value) || 300;
+            const count = parseInt(document.getElementById('new-machine-count').value) || 5;
+            const lineupStr = document.getElementById('new-machine-lineup').value.trim();
+
+            if (!name) {
+                showModal("エラー", "ガチャ名を入力してください。", "⚠️");
+                return;
+            }
+
+            // Create customizable lineup
+            let items = [];
+            if (lineupStr) {
+                items = lineupStr.split(',').map(item => {
+                    const clean = item.trim();
+                    // Detect if there's emoji
+                    const emojiMatch = clean.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|\p{Emoji}/u);
+                    const emoji = emojiMatch ? emojiMatch[0] : "📦";
+                    return { name: clean, emoji: emoji, weight: 1 };
+                });
+            } else {
+                // Generate blank mock lineup
+                for (let i = 1; i <= count; i++) {
+                    items.push({ name: `アイテム #${i}`, emoji: "🎁", weight: 1 });
+                }
+            }
+
+            const newMachine = {
+                id: `custom-${Date.now()}`,
+                name: name,
+                price: price,
+                lineup: items
+            };
+
+            state.airGachas.push(newMachine);
+            populateMachineDropdown();
+            
+            // Set newly created machine active
+            document.getElementById('airgacha-machine-select').value = newMachine.id;
+            loadAirGachaMachine();
+
+            // Clear inputs
+            document.getElementById('new-machine-name').value = '';
+            document.getElementById('new-machine-price').value = '';
+            document.getElementById('new-machine-count').value = '';
+            document.getElementById('new-machine-lineup').value = '';
+
+            showModal("カスタムガチャ追加！", `「${name}」の仮想筐体を登録しました。エアガチャとしてシミュレート可能です！`, "🤖");
+        }
+
+        function showModal(title, text, emoji = "🎁") {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = text;
+            document.getElementById('modal-emoji').innerText = emoji;
+            
+            const modal = document.getElementById('sys-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('sys-modal').classList.add('hidden');
+        }
+
+        function addBudget(amount) {
+            // Simply raise budget, allowing lock removal
+            state.budget += amount;
+            updateUI();
+            showModal("予算お小遣い追加！", `予算の上限を ¥${amount.toLocaleString()} 引き上げました。これで再び活動可能です！`, "💰");
+        }
+
+        function resetBudgetAndSpent() {
+            state.budget = 5000;
+            state.spent = 0;
+            state.realCollections = [];
+            state.virtualCollections = [];
+            updateUI();
+            showModal("お財布リセット！", "すべてのリアル戦利品とお金をリセットし、今月の予算を ¥5,000 に戻しました。", "🧹");
+        }
+
+        function simulateExceedBudget() {
+            // Force spend high
+            state.spent = state.budget + 500;
+            updateUI();
+            showModal("限界突破デモ起動", "予算制限オーバー時の強制ストッパー画面（故障張り紙 ＆ 相棒の泣き顔ロック）の動きを体験します。", "🚨");
+        }
+    </script>
+</body>
+</html>
